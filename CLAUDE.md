@@ -34,8 +34,8 @@ New repos use underscores (Zach's preference). Older ones keep their names.
 **Raminations** is a planned series of short animated lessons (TikTok / YouTube Shorts) narrated by a mascot, **Rammy**,
 teaching art techniques and track drills. It pulls from both the Teacher and Coaching books.
 
-Current shelves (Sep 28): **Educator** Teaching · Coaching · Raminations (repo link) — **Life Admin** Proving Grounds (was Hybrid Warrior) · Cook Book · Life Admin (private) · Army / OCS (chat) — **Art Studio** Steez Bank (soon) · Sketch Book (soon) · Figma Boards — **Genesis** Codex (app, /codex/).
-Army / OCS and Figma Boards aren't on the notepad; they stay until Zach decides. Figma Boards points at figma.com until he gives his board link.
+Current shelves (Sep 28): **Educator** Teaching · Coaching · Raminations (repo link) — **Life Admin** Proving Grounds (was Hybrid Warrior) · Cook Book · Life Admin (private) · Army / OCS (chat) — **Art Studio** Steez Bank (soon) · Sketch Book (soon) — **Genesis** Codex (app, /codex/).
+Army / OCS isn't on the notepad; it stays until Zach decides. Figma Boards was removed on Dec 11, 2026 (`loadBooks` drops it from saved shelves too).
 
 Not yet made: Life Admin (private; `lifeadmin_book.html` is in Drive), Sketch Book, and **Steez Bank** (art ideas sorted by medium).
 
