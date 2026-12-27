@@ -24,7 +24,7 @@ New repos use underscores (Zach's preference). Older ones keep their names.
 | Teacher Book | `teacher_book` (public) | Live at /teacher_book/. Sync data goes to private `subroutine-data` |
 | Coaching Book | `coaching_book` (public) | **One book, two sections.** `index.html` is a cover page linking `ramona_head_coach.html` (Head Coach HQ) and `sprint_coach_packet_v3.html` (Sprints & Hurdles). Merging them into one app is still to do |
 | Cook Book | `cook_book` (public) | Live at /cook_book/ (Oct 2026): meal plan, recipe catalog, Sunday shopping list. Data in localStorage `cookbook_v1` |
-| Codex (Project Genesis) | `codex` (private) | **Codex 2.0** live at /codex/ (Oct 2026). Only the app shell is here, in `codex/index.html`, a copy of `codex`'s `index.html`; keep them identical. The story stays in the private repo and loads with Zach's token. Pages stays off on `codex` |
+| Codex (Project Genesis) | `codex` (private) | **Codex 3.0** live at /codex/ (Dec 27, 2026; 2.0 from Oct 2026). Only the app shell is here, in `codex/index.html`, a copy of `codex`'s `index.html`; keep them identical. The story stays in the private repo and loads with Zach's token. Pages stays off on `codex` |
 | Raminations | `Ramination` (private) | Set up Nov 2, 2026: Rammy animated Shorts, built as code (HTML + Playwright + ffmpeg) by Codex and Claude from one shared Google Drive (`teacher_book/ramination`). The spine links to the repo, which only Zach can open. Episode 1 (Color Wheel) is Codex's first task |
 | Planner data | `subroutine-data` (private) | `subroutine_data.json`; per-book to-do lists planned at `books/<id>.json` |
 | (retired) | `life-os` (private) | July attempt; don't build on it |
