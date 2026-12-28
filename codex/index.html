@@ -14,19 +14,20 @@
   Local copy: IndexedDB "codex2_v1" (world + images), so it stays out of the shared 5 MB localStorage.
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Rajdhani:wght@500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Rajdhani:wght@500;600;700&family=DM+Mono:wght@400;500&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 :root{
   --ink:#0e1512; --ink2:#131e19; --ink3:#1a2822; --line:#2b3a33;
   --brass:#c9a25e; --brass-dim:#8a7040; --paper:#e9e0c9; --smoke:rgba(233,224,201,.6);
   --lamp:#ffca7a; --glow:#5be0c8; --glow2:#7c6cff; --bad:#e0705b; --ok:#6fd08c;
-  --ui:'Rajdhani',system-ui,sans-serif; --serif:'Cormorant Garamond',Georgia,serif; --mono:'DM Mono',ui-monospace,monospace;
+  --text:'Source Sans 3',system-ui,-apple-system,'Segoe UI',sans-serif; --ui:'Rajdhani',system-ui,sans-serif; --serif:'Cormorant Garamond',Georgia,serif; --mono:'DM Mono',ui-monospace,monospace;
   --hdr:56px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 html{background:var(--ink)}
-body{background:transparent;color:var(--paper);font-family:var(--serif);font-size:18px;overflow:hidden}
+body{background:transparent;color:var(--paper);font-family:var(--text);font-size:17px;overflow:hidden}
+h1,h2{font-family:var(--serif)}
 /* glass theme: a world background (aurora by default, or an uploaded image) behind see-through panels */
 #bg{position:fixed;inset:0;z-index:-1;overflow:hidden;
   background:radial-gradient(60% 50% at 18% 22%,rgba(91,224,200,.35),transparent 70%),radial-gradient(55% 45% at 82% 30%,rgba(124,108,255,.32),transparent 70%),
@@ -134,7 +135,7 @@ h1.title{font-size:42px;font-weight:600;line-height:1.05;color:var(--paper);marg
 table.fields{border-collapse:collapse;margin:0 0 18px;font-size:17px;width:100%}
 table.fields td{padding:5px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 table.fields td:first-child{font-family:var(--ui);font-weight:600;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--brass);width:34%;padding-top:8px}
-.body{line-height:1.55;font-size:19px}
+.body{line-height:1.5;font-size:17px}
 .body p{margin:0 0 .8em}
 .body h2,.body h3,.body h4{font-family:var(--ui);letter-spacing:.08em;margin:1.3em 0 .45em;font-weight:700}
 .body h2{font-size:22px;color:var(--paper);letter-spacing:.06em;scroll-margin-top:16px}
@@ -151,7 +152,7 @@ table.fields td:first-child{font-family:var(--ui);font-weight:600;font-size:13px
 .body dl.kv{display:grid;grid-template-columns:minmax(110px,max-content) 1fr;margin:.2em 0 1em;border-top:1px solid var(--line)}
 .body dl.kv dt,.body dl.kv dd{padding:7px 10px;border-bottom:1px solid var(--line);margin:0}
 .body dl.kv dt{font-family:var(--ui);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);padding-top:10px;max-width:220px}
-.body dl.kv dd{font-size:17.5px}
+.body dl.kv dd{font-size:16.5px}
 @media(max-width:600px){.body dl.kv{grid-template-columns:1fr}.body dl.kv dt{border-bottom:0;padding-bottom:0;max-width:none}.body dl.kv dd{padding-top:2px}}
 .body li{padding-left:2px}
 .body li::marker{color:var(--brass-dim)}
@@ -437,6 +438,42 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   .legend{display:none}
   .toast{bottom:76px}
 }
+/* card at a glance: a compact top, then every section in its own panel */
+article.cardpage{max-width:1080px}
+.cardtop{display:flex;gap:10px 16px;align-items:flex-start;flex-wrap:wrap}
+.cardtop>div:first-child{flex:1;min-width:min(100%,280px)}
+.cardtop .tools{margin:0}
+.cardtop .aka{margin-bottom:4px;font-size:15px}
+.body.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.body.panels>.intro,.body.panels>h2,.panel.wide,.panel.open-now{grid-column:1/-1}
+.body.panels>.intro{font-size:18.5px}
+.body.panels>.intro>:last-child,.panel .pin>:last-child{margin-bottom:0}
+.body.panels>h2{margin:.7em 0 0}
+.panel{border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.2);padding:12px 16px 14px;min-width:0;overflow-wrap:break-word;scroll-margin-top:16px}
+.panel h3,.body>.panel h3:first-child{border:0;padding:0;margin:0 0 .5em;font-size:15px;letter-spacing:.1em}
+.panel .pin{position:relative}
+.panel.clip .pin{max-height:250px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+.panel .more{display:none;font-family:var(--ui);font-weight:600;font-size:14px;color:var(--glow);padding:8px 0 0;min-height:32px}
+.panel.long .more{display:block}
+.panel .pin>ul,.panel .pin>ol{margin-left:1.1em}
+.panel.open-now{border-color:rgba(255,202,122,.45);background:rgba(255,202,122,.07)}
+.panel.open-now h3{color:var(--lamp)}
+.panel.open-now h3::before{background:var(--lamp)}
+.openpill{font-family:var(--ui);font-weight:700;font-size:.72em;letter-spacing:.08em;color:var(--ink);background:var(--lamp);border-radius:5px;padding:1px 6px;margin-right:4px;vertical-align:1px}
+.body ul.checks{display:flex;flex-direction:column}
+.body ul.checks .done{order:1;opacity:.75}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 .6em}
+.cmp>div{border-radius:9px;padding:8px 12px 10px;background:rgba(0,0,0,.2);border-left:3px solid var(--line);color:rgba(233,224,201,.74)}
+.cmp>div.now{border-left-color:var(--glow);background:rgba(91,224,200,.08);color:var(--paper)}
+.cmp b.tagline{display:block;font-family:var(--ui);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--smoke)}
+.cmp .now b.tagline{color:var(--glow)}
+.cmp p{margin:0 0 .35em}
+.cmp p:last-child{margin:0}
+.cmp p::first-letter{text-transform:uppercase}
+article.cardpage nav.toc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:7px 10px;margin:12px 0 0}
+article.cardpage nav.toc a,article.cardpage nav.toc span{white-space:nowrap;flex:none}
+@media(max-width:860px){.body.panels{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.cmp{grid-template-columns:minmax(0,1fr);gap:6px}.panel{padding:11px 13px 12px}}
 </style>
 </head>
 <body>
@@ -612,7 +649,7 @@ function inline(text, ctx) {
     html += autolink(p, ctx);
   }
   return html.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>')
-    .replace(/`([^`\n]+)`/g, '<code>$1</code>');
+    .replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\[OPEN\]\s*/g, '<span class="openpill">OPEN</span> ');
 }
 function autolink(text, ctx) {
   const { re, map } = nameIndex();
@@ -634,8 +671,9 @@ const DATE_LEAD = /^(~?\d{1,4}(?:s|\s?BCE|\s?BC|\s?CE|\s?AD)?(?:\s?[–-]\s?\d{1
 const isLabel = l => { const m = l.match(LABEL_RE); return m && !/https?$/i.test(m[1]) && m[1].split(' ').length <= 6 ? m : null; };
 const cleanHead = t => t.replace(/^[\s═─=#*]+|[\s═─=*]+$/g, '').trim();
 const slug = t => 'h-' + t.toLowerCase().replace(/<[^>]+>/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+const plainHead = t => t.replace(/\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/g, (x, a, b) => b || a);
 function bodyHeads(src) {
-  return src.split('\n').map(l => l.match(/^(#{1,2})\s+(.*)$/)).filter(Boolean).map(m => cleanHead(m[2])).filter(Boolean);
+  return src.split('\n').map(l => l.match(/^(#{1,2})\s+(.*)$/)).filter(Boolean).map(m => plainHead(cleanHead(m[2]))).filter(Boolean);
 }
 function renderBody(src, self) {
   const ctx = { self, seen: new Set() };
@@ -649,13 +687,26 @@ function renderBody(src, self) {
     const sep = m.length === 4 ? m[2].trim() : ':';
     return `<strong class="lead">${inline(m[1], ctx)}${sep === ':' ? ':' : ' ' + sep}</strong> ${inline(m[m.length - 1], ctx)}`;
   };
+  const CMP = /^\s*[-*•]\s+(Old|Before|New|Now):\s+(.*)$/i;
+  let skip = -1;
   lines.forEach((raw, i) => {
+    if (i <= skip) return;
     const l = raw.trimEnd();
     let m;
+    // "- Old: …" / "- New: …" lines in a row become two columns, before and now
+    if (CMP.test(l)) {
+      const was = [], now = []; let j = i, x;
+      for (; j < lines.length && (x = lines[j].match(CMP)); j++) (/^(old|before)$/i.test(x[1]) ? was : now).push(x);
+      if (was.length && now.length) {
+        flushP(); flushL(); skip = j - 1;
+        const side = (a, k) => `<div class="${k}"><b class="tagline">${esc(a[0][1])}</b>${a.map(y => `<p>${inline(y[2], ctx)}</p>`).join('')}</div>`;
+        html += `<div class="cmp">${side(was, 'was')}${side(now, 'now')}</div>`; return;
+      }
+    }
     if (!l.trim()) { flushP(); flushL(); return; }
     if ((m = l.match(/^(#{1,3})\s+(.*)$/))) {
       flushP(); flushL(); const n = m[1].length + 1, t = cleanHead(m[2]);
-      if (t) html += `<h${n}${n <= 3 ? ` id="${slug(t)}"` : ''}>${inline(t, ctx)}</h${n}>`; else html += '<hr>';
+      if (t) html += `<h${n}${n <= 3 ? ` id="${slug(plainHead(t))}"` : ''}>${inline(t, null)}</h${n}>`; else html += '<hr>';
       return;
     }
     if ((m = l.trim().match(DATE_LEAD))) {
@@ -685,6 +736,35 @@ function renderBody(src, self) {
   });
   flushP(); flushL();
   return html;
+}
+// Cards with three or more sections: one panel per section, so the whole card can be scanned. Long panels start folded.
+const OPEN_HEAD = /^(still )?(open|unresolved|tbd|to decide)\b/i;
+function panelize(el) {
+  el.querySelectorAll('ul').forEach(u => { if (u.querySelector(':scope > .chk')) u.classList.add('checks'); });
+  if (el.querySelectorAll(':scope > h3').length < 3) return;
+  let box = null;
+  [...el.childNodes].forEach(n => {
+    if (n.nodeName === 'H2') { box = null; return; }
+    if (n.nodeName === 'HR') { n.remove(); return; }
+    if (n.nodeName === 'H3') {
+      const p = document.createElement('section'); p.className = 'panel' + (OPEN_HEAD.test(n.textContent.trim()) ? ' open-now' : '');
+      p.innerHTML = '<div class="pin"></div><button class="more" data-more>Show all</button>';
+      el.insertBefore(p, n); p.insertBefore(n, p.firstChild); box = p.querySelector('.pin'); return;
+    }
+    if (!box) { box = document.createElement('div'); box.className = 'intro'; el.insertBefore(box, n); }
+    box.appendChild(n);
+  });
+  el.classList.add('panels');
+  el.querySelectorAll('.panel').forEach(p => { if (p.querySelector('.cmp')) p.classList.add('wide'); });
+  // An odd panel out takes the full row instead of leaving a hole
+  let half = null;
+  const fill = () => { if (half) half.classList.add('wide'); half = null; };
+  [...el.children].forEach(p => { if (!p.classList.contains('panel') || p.matches('.wide,.open-now')) fill(); else half = half ? null : p; });
+  fill();
+  el.querySelectorAll('.panel:not(.open-now):not(:has(.cmp))').forEach(p => { if (p.querySelector('.pin').scrollHeight > 330) p.classList.add('long', 'clip'); });
+}
+function unfold(p, open) {
+  p.classList.toggle('clip', !open); p.querySelector('.more').textContent = open ? 'Show less' : 'Show all';
 }
 function excerpt(c, n) {
   const t = c.body.replace(/\[\[([^\]|]+)(\|([^\]]*))?\]\]/g, (m, a, b, lbl) => lbl || a).replace(/^#+\s*/gm, '').replace(/[*`>]/g, '')
@@ -851,22 +931,24 @@ function renderCard(c) {
   main.innerHTML = `<article class="cardpage">
     ${trail.length ? `<nav class="trail"><span>Recent</span>${trail.map(x => `<a class="wl" data-id="${esc(x.id)}">${esc(x.title)}</a>`).join('')}</nav>` : ''}
     ${crumbs.length ? `<div class="crumbs">${crumbs.map(p => `<a class="wl" data-id="${esc(p.id)}">${esc(p.title)}</a>`).join(' › ')} ›</div>` : ''}
+    <div class="cardtop"><div>
     <div class="badges"><span class="badge" style="color:${t.color};border-color:${t.color}">${t.icon} ${t.label}</span>
       ${isBacklog(c) ? `<span class="badge" style="color:${STATUSES.backlog.color};border-color:${STATUSES.backlog.color}">⌛ Backlog</span>` : ''}
       ${c.tags.map(g => `<span class="badge" style="color:var(--smoke);border-color:var(--line)">#${esc(g)}</span>`).join('')}
       ${parseDate(c.date) ? `<a class="badge" href="#/timeline" style="color:var(--lamp);border-color:var(--lamp);text-decoration:none">◷ ${esc(fmtRange(c))}</a>` : ''}</div>
     <h1 class="title">${c.icon ? `<img class="emblem" data-media="${esc(c.icon)}" alt="">` : ''}${esc(c.title)}</h1>
     ${c.aliases.length ? `<div class="aka">also: ${c.aliases.map(esc).join(', ')}</div>` : ''}
+    </div>
+    <div class="tools"><button class="btn small" data-act="edit">Edit</button>
+      ${isBacklog(c) ? '' : '<button class="btn small" data-status="backlog" title="Set this aside without deleting it">⌛ To Backlog</button>'}
+      <button class="btn small" data-act="graph-here">Show in graph</button></div></div>
     <div class="titlerule" style="--c:${t.color}"></div>
     ${isBacklog(c) ? `<div class="review"><span>In the Backlog: set aside, not part of the world right now.</span>
       <button class="btn small" data-status="current">Bring it back</button></div>` : ''}
-    <div class="tools"><button class="btn" data-act="edit">Edit</button>
-      ${isBacklog(c) ? '' : '<button class="btn" data-status="backlog" title="Set this aside without deleting it">⌛ To Backlog</button>'}
-      <button class="btn" data-act="graph-here">Show in graph</button></div>
     ${c.img ? `<img class="cover" data-media="${esc(c.img)}" alt="">` : ''}
     ${c.img && c.imgCaption ? `<p class="caption">${esc(c.imgCaption)}</p>` : ''}
     ${fields.length ? `<table class="fields">${fields.map(f => `<tr><td>${esc(f.k)}</td><td>${inline(f.v, null)}</td></tr>`).join('')}</table>` : ''}
-    ${heads.length >= 3 ? `<nav class="toc"><span>On this card</span>${heads.map(h => `<a data-jump="${esc(slug(h))}">${esc(h)}</a>`).join('')}</nav>` : ''}
+    ${heads.length >= 8 ? `<nav class="toc"><span>On this card</span>${heads.map(h => `<a data-jump="${esc(slug(h))}">${esc(h)}</a>`).join('')}</nav>` : ''}
     <div class="body">${c.body.trim() ? renderBody(c.body, c.id) : '<p class="empty-body">Nothing written yet. Tap Edit to start.</p>'}</div>
     ${kids.length ? `<section class="sub">${sec('Inside ' + esc(c.title), kids.length)}<div class="chips">${kids.map(k => chip(k)).join('')}</div></section>` : ''}
     <section class="sub">${sec('Connections', rels.length, ' <button class="btn small" data-act="add-rel">+ Connect</button>')}
@@ -874,14 +956,15 @@ function renderCard(c) {
         const other = card(r.a === c.id ? r.b : r.a); if (!other) return '';
         const lbl = r.a === c.id ? r.label : (r.label ? '← ' + r.label : '');
         return `<span class="chip"><a class="wl" data-id="${esc(other.id)}" style="border:0;color:var(--paper)">${lbl ? `<span class="lbl">${esc(lbl)}</span> ` : ''}${esc(other.title)}</a><button class="x" data-delrel="${esc(r.id)}" title="Remove">×</button></span>`;
-      }).join('') || '<span class="none">No connections yet.</span>'}</div></section>
-    <section class="sub">${sec('Mentioned in', back.length)}<div class="chips">${back.map(b => chip(b)).join('') || '<span class="none">No other card mentions this yet.</span>'}</div></section>
+      }).join('')}</div></section>
+    ${back.length ? `<section class="sub">${sec('Mentioned in', back.length)}<div class="chips">${back.map(b => chip(b)).join('')}</div></section>` : ''}
     ${steps.length ? `<section class="sub">${sec('In the game', steps.length)}<div class="chips">${steps.map(s => `<a class="chip" href="#/timeline/game/${encodeURIComponent(s.id)}"><span class="lbl">${esc(actName(s.act))}</span> ${esc(s.title || (card(s.card) || {}).title || 'Step')}</a>`).join('')}</div></section>` : ''}
     ${pins.length ? `<section class="sub">${sec('On the map')}<div class="chips">${pins.map(({ m, p }) => `<a class="chip" href="#/map/${encodeURIComponent(m.id)}/${encodeURIComponent(p.id)}">⌖ ${esc(m.name)}${p.label ? ' · ' + esc(p.label) : ''}</a>`).join('')}</div></section>` : ''}
     ${nb.prev || nb.next ? `<nav class="prevnext">${nb.prev ? `<a class="wl" data-id="${esc(nb.prev.id)}"><small>‹ Previous</small>${esc(nb.prev.title)}</a>` : '<span></span>'}${nb.next ? `<a class="wl nx" data-id="${esc(nb.next.id)}"><small>Next ›</small>${esc(nb.next.title)}</a>` : ''}</nav>` : ''}
     <p class="hint" style="margin-top:34px">${c.source ? 'Source: ' + esc(c.source) + ' · ' : ''}Last changed ${new Date(c.updated).toLocaleString()}</p>
   </article>`;
   main.scrollTop = 0;
+  panelize(main.querySelector('.body'));
   hydrateMedia(main);
 }
 /* ---------- story overview ----------
@@ -2073,6 +2156,8 @@ document.addEventListener('click', async e => {
     $('#list').scrollTop = 0;
     return;
   }
+  const mo = t.closest('[data-more]');
+  if (mo) { const p = mo.closest('.panel'); unfold(p, p.classList.contains('clip')); return; }
   const jp = t.closest('[data-jump]');
   if (jp) { const h = document.getElementById(jp.dataset.jump); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   const fg = t.closest('[data-foldgrp]');
