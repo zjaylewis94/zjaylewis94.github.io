@@ -514,6 +514,11 @@ nav.views a.on{background:none;color:var(--paper);font-weight:600}
 .hm .low{display:grid;grid-template-columns:1.35fr 1fr}.hm .low>div{padding:26px 32px 32px}
 .faces{display:flex;flex-wrap:wrap;gap:20px 26px;margin-top:16px}.faces a{width:96px;text-align:center;font-size:16px;line-height:1.2}
 .face{display:grid;place-items:center;width:96px;height:96px;border-radius:50%;margin:0 auto 9px;font-family:var(--serif);font-size:36px;color:#fbeee0;background:var(--f)}.face::after{content:none}
+.ask{padding:12px 0 10px}.rule>.ask:hover{text-decoration:none}.ask label{display:block}.ask label>span{display:block;margin-bottom:7px}
+.ask textarea{display:block;box-sizing:border-box;width:100%;min-height:44px;padding:9px 12px;resize:none;overflow:hidden;font:inherit;font-size:17px;line-height:1.4;color:inherit;background:color-mix(in srgb,currentColor 9%,transparent);border:1.5px solid color-mix(in srgb,currentColor 38%,transparent);border-radius:9px}
+.ask textarea::placeholder{color:inherit;opacity:.72}.ask textarea:focus{outline:2.5px solid currentColor;outline-offset:1px}
+.ask small{display:block;font-size:15px;margin-top:5px}.ask small:empty{display:none}.ask .nt::before{content:"• "}
+.body li.chk .ask{padding:6px 0 12px;text-decoration:none}.body li.ans{list-style:none}
 .asks{background:#f0a45d;color:#2a1408;--rl:rgba(42,20,8,.28)}.asks h2{margin-bottom:12px}.asks .all{font-weight:600}
 @media(max-width:820px){.hm{grid-template-rows:auto auto}.worlds{grid-template-columns:minmax(0,1fr)}.world{min-height:270px;padding:18px}.world>.shot::after{inset:0;background:linear-gradient(rgba(20,10,28,.05),rgba(20,10,28,.62) 45%,rgba(20,10,28,.92))}.world>.shot img{object-position:50% 20%}.world h1{font-size:36px}.world p{font-size:16.5px}.hm .low{grid-template-columns:minmax(0,1fr)}.hm .low>div{padding:20px 18px 24px}.hm .low .asks{order:-1}.faces{gap:16px;justify-content:flex-start}.faces a{width:84px}.face{width:80px;height:80px;font-size:30px}}
 /* story path */
@@ -838,6 +843,7 @@ function renderBody(src, self) {
       const done = m[1] !== ' ';
       html += `<li class="chk${done ? ' done' : ''}"><input type="checkbox" data-line="${i}"${done ? ' checked' : ''}>${inline(m[2], ctx)}</li>`; return;
     }
+    if (list === 'ul' && (m = l.match(ANS_RE))) { html += `<li class="ans"><b>Your answer:</b> ${inline(m[1], ctx)}</li>`; return; }
     if ((m = l.match(/^\s*[-*•]\s+(.*)$/))) { flushP(); if (list !== 'ul') { flushL(); html += '<ul>'; list = 'ul'; } html += `<li>${lead(m[1])}</li>`; return; }
     if ((m = l.match(/^\s*\d+[.)]\s+(.*)$/))) { flushP(); if (list !== 'ol') { flushL(); html += '<ol>'; list = 'ol'; } html += `<li>${lead(m[1])}</li>`; return; }
     if ((m = l.match(/^>\s?(.*)$/))) { flushP(); flushL(); html += `<blockquote>${inline(m[1], ctx)}</blockquote>`; return; }
@@ -969,6 +975,7 @@ let lastHash = location.hash;
 window.addEventListener('hashchange', () => {
   if (editing && editing.dirty && !confirm('Leave without saving your changes?')) { history.replaceState(null, '', lastHash || '#/'); return; }
   if (editing && editing.id !== route().id) editing = null;
+  if (W) flushAsks();
   lastHash = location.hash; document.body.classList.remove('side-open'); render();
 });
 
@@ -1064,15 +1071,59 @@ const gallery = c => { const l = Object.entries(c.shots || {}); return l.length 
 const tile = c => `<a class="tilec" data-id="${esc(c.id)}" href="#">${shot(picOf(c))}<b>${esc(c.title)}</b><span>${esc(getField(c, 'Status') || (isBacklog(c) ? 'Backlog' : ''))}</span></a>`;
 const hubCards = () => W.cards.filter(c => c.role && c.line && !isBacklog(c)).sort((a, b) => a.order - b.order);
 const homeCards = type => W.cards.filter(c => c.home && c.type === type && !isBacklog(c)).sort((a, b) => a.home - b.home);
+// Answers: typed right under a question and kept in the same card as the next line, "  - Answer: …". The line-by-line merge keeps both sides.
+// A question counts as done only when its box is ticked, which happens once the answer is written into the cards.
+const ANS_RE = /^\s*[-*]\s+Answer:\s*(.*)$/, NOTES_HEAD = '## NOTES FOR CLAUDE';
+const qText = l => l.trim().replace(/^[-*•]\s+(\[.\]\s*)?/, '');
+function answerOf(c, q) { const L = c.body.split('\n'), i = L.findIndex(l => qText(l) === q); return i < 0 ? '' : ((L[i + 1] || '').match(ANS_RE) || [])[1] || ''; }
 function askList() {
   const q = roleCard('questions');
   const short = t => { t = plainHead(t).replace(/\*\*/g, ''); const i = t.indexOf('? '); if (i > 0) t = t.slice(0, i + 1); return shortT(t); };
-  if (q) return q.body.split('\n').map(l => l.match(/^\s*[-*]\s+\[ \]\s+(.*)$/)).filter(Boolean).map(m => ({ id: q.id, t: short(m[1]) }));
-  return W.cards.filter(c => !isBacklog(c)).flatMap(c => openQuestions(c).map(t => ({ id: c.id, t: short(t) })));
+  const raw = q ? q.body.split('\n').filter(l => /^\s*[-*]\s+\[ \]\s+\S/.test(l)).map(l => ({ id: q.id, q: qText(l) }))
+    : W.cards.filter(c => !isBacklog(c)).flatMap(c => openQuestions(c).map(x => ({ id: c.id, q: x })));
+  return raw.map(x => ({ ...x, t: short(x.q), a: answerOf(card(x.id), x.q) }));
 }
+const askState = a => !a ? '' : gh.token ? 'Answered. Claude writes it in the next time you talk.' : 'Saved on this device only. Sign in to sync it.';
+const askRow = x => `<div class="ask" data-ask="${esc(x.id)}" data-q="${esc(x.q)}" data-a="${esc(x.a)}"><label>${x.t ? `<span>${esc(x.t)}</span>` : ''}<textarea rows="1" enterkeyhint="done" placeholder="Type your answer" aria-label="Your answer">${esc(x.a)}</textarea></label><small aria-live="polite">${askState(x.a)}</small></div>`;
 function asks(n) {
-  const l = askList(); if (!l.length) return '<div class="rule"><span>Nothing is waiting on you.</span></div>';
-  return `<div class="rule">${l.slice(0, n).map(x => `<a data-id="${esc(x.id)}" href="#">${esc(x.t)}</a>`).join('')}${l.length > n ? `<a class="all" data-id="${esc(l[0].id)}" href="#">See all ${l.length}</a>` : ''}</div>`;
+  const l = askList(), open = l.filter(x => !x.a), done = l.filter(x => x.a), q = roleCard('questions');
+  return `<div class="rule">${!l.length ? '<span>Nothing is waiting on you.</span>' : ''}${open.slice(0, n).map(askRow).join('')}${done.map(askRow).join('')}${open.length > n ? `<a class="all" data-id="${esc(l[0].id)}" href="#">See all ${l.length}</a>` : ''}
+    ${q ? `<div class="ask" data-note><label><span>Anything else for Claude?</span><textarea rows="1" enterkeyhint="done" placeholder="Type a note, an idea or something to fix"></textarea></label>${notesOf(q).map(x => `<small class="nt">${esc(x)}</small>`).join('')}<small aria-live="polite"></small></div>` : ''}</div>`;
+}
+function notesOf(q) { const L = q.body.split('\n'), i = L.indexOf(NOTES_HEAD), out = []; if (i >= 0) for (let k = i + 1; k < L.length && !/^#/.test(L[k]); k++) if (/^\s*[-*]\s+\S/.test(L[k])) out.push(qText(L[k])); return out; }
+function addNote(text) {
+  const q = roleCard('questions'); if (!q) return;
+  const L = q.body.replace(/\s+$/, '').split('\n'), i = L.indexOf(NOTES_HEAD);
+  if (i < 0) L.push('', NOTES_HEAD, '- ' + text);
+  else { let k = i + 1; while (k < L.length && !/^#/.test(L[k])) k++; while (!L[k - 1].trim()) k--; L.splice(k, 0, '- ' + text); }
+  q.body = L.join('\n'); touch(q); changed();
+}
+function saveAsk(el) {
+  const ta = el.querySelector('textarea'), v = ta.value.replace(/\s+/g, ' ').trim(), st = el.querySelector('small:last-child');
+  if ('note' in el.dataset) {
+    if (!v) return;
+    addNote(v); ta.value = ''; st.insertAdjacentHTML('beforebegin', `<small class="nt">${esc(v)}</small>`); st.textContent = gh.token ? 'Saved.' : askState(v); return;
+  }
+  if (v === el.dataset.a) return;
+  const c = card(el.dataset.ask), L = c ? c.body.split('\n') : [], i = L.findIndex(l => qText(l) === el.dataset.q);
+  if (i < 0) { if (v) addNote(`About "${plainHead(el.dataset.q)}": ${v}`); }   // the question changed or left meanwhile: keep what was typed
+  else { L.splice(i + 1, ANS_RE.test(L[i + 1] || '') ? 1 : 0, ...(v ? ['  - Answer: ' + v] : [])); c.body = L.join('\n'); touch(c); changed(); }
+  el.dataset.a = v; st.textContent = askState(v);
+}
+const askDirty = el => { const v = el.querySelector('textarea').value.replace(/\s+/g, ' ').trim(); return v !== (el.dataset.a || ''); };
+const askTyping = () => [...document.querySelectorAll('.ask')].some(el => askDirty(el) || el.contains(document.activeElement));
+const flushAsks = () => document.querySelectorAll('.ask').forEach(el => { if (askDirty(el)) saveAsk(el); });
+const growAsk = ta => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 2 + 'px'; };
+document.addEventListener('input', e => { if (e.target.matches('.ask textarea')) growAsk(e.target); });
+document.addEventListener('change', e => { if (e.target.matches('.ask textarea')) saveAsk(e.target.closest('.ask')); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.target.matches('.ask textarea')) { e.preventDefault(); e.target.blur(); } });
+// The questions card itself: every open line gets the same box
+function askBoxes(c) {
+  if (c.role === 'questions') main.querySelectorAll('.body li.chk:not(.done)').forEach(li => {
+    const q = qText(c.body.split('\n')[+li.querySelector('input').dataset.line]);
+    if (li.nextElementSibling && li.nextElementSibling.matches('.ans')) li.nextElementSibling.remove();
+    li.querySelector('input').remove(); li.insertAdjacentHTML('beforeend', askRow({ id: c.id, q, t: '', a: answerOf(c, q) }));
+  });
 }
 function board() {
   if (cache.board) return cache.board;
@@ -1118,7 +1169,7 @@ function renderPath() {
     const open = c ? openQuestions(c) : [], first = stepsOf(a.id)[0];
     return `<section class="chap"><div class="pic">${shot(a.img)}</div><div><div class="cn">${esc(no.trim())}</div><h2>${esc(rest.join('·').trim() || a.name)}</h2>
       <div class="txt">${text ? renderBody(text, c.id) : `<p>${esc(a.summary || a.line || 'Not written yet.')}</p>`}</div>
-      ${open.length ? `<div class="still"><h3>Still open</h3><div class="rule">${open.map(q => `<a data-id="${esc(c.id)}" href="#">${esc(plainHead(q).replace(/^\[OPEN\]\s*/, ''))}</a>`).join('')}</div></div>` : ''}
+      ${open.length ? `<div class="still"><h3>Still open</h3><div class="rule">${open.map(q => askRow({ id: c.id, q, t: plainHead(q).replace(/^\[OPEN\]\s*/, ''), a: answerOf(c, q) })).join('')}</div></div>` : ''}
       <div class="links">${first ? `<a href="#/timeline/game/${encodeURIComponent(first.id)}">See it as a map</a>` : ''}${c ? `<a data-id="${esc(c.id)}" href="#">Open the card</a>` : ''}</div></div></section>`;
   }).join('')}</div>
   <div class="links"><a href="#/outline">Full outline and blanks</a><a href="#/timeline/canon">Canon timeline</a></div></div>`);
@@ -1224,6 +1275,7 @@ function renderCard(c) {
   </article>`;
   main.scrollTop = 0;
   panelize(main.querySelector('.body'));
+  askBoxes(c);
   hydrateMedia(main);
 }
 /* ---------- story overview ----------
@@ -1236,9 +1288,9 @@ function openQuestions(c) {
   c.body.split('\n').forEach(raw => {
     const l = raw.trim(); if (!l) return;
     const h = l.match(/^#{1,4}\s+(.*)$/);
-    if (h) { inOpen = /^[\s═─=*]*(open( questions| threads| items)?|unresolved|tbd|to decide|still to decide)\b/i.test(h[1]); return; }
+    if (h) { inOpen = l !== NOTES_HEAD && /^[\s═─=*]*(open( questions| threads| items)?|unresolved|tbd|to decide|still to decide)\b/i.test(h[1]); return; }
     const text = l.replace(/^[-*•]\s+(\[.\]\s*)?/, '');
-    if (/^[-*•]\s+\[[xX]\]/.test(l) || /\bDONE\b/.test(text) || !/[a-z0-9]/i.test(text)) return;
+    if (ANS_RE.test(l) || /^[-*•]\s+\[[xX]\]/.test(l) || /\bDONE\b/.test(text) || !/[a-z0-9]/i.test(text)) return;
     if (inOpen || BLANK_RE.test(text)) out.push(text);
   });
   return out;
@@ -2207,6 +2259,9 @@ function mergeText(base, a, b, aNewer) {
     if (same(xc, oc)) return yc;
     if (!oc.length) return [...yc, ...xc.filter(l => !l.trim() || !yc.includes(l))];
     if (oc.length === xc.length && oc.length === yc.length && oc.length > 1) return oc.flatMap((l, k) => settle([l], [xc[k]], [yc[k]]));
+    // One side only added lines after these, the other reworded them: keep the rewording and the added lines.
+    const adds = s => s.length > oc.length && same(s.slice(0, oc.length), oc);
+    if (xc.length && yc.length && adds(xc) !== adds(yc)) return adds(xc) ? [...yc, ...xc.slice(oc.length)] : [...xc, ...yc.slice(oc.length)];
     clash = true; return aNewer ? xc : yc;
   };
   let i = 0, ix = 0, iy = 0;
@@ -2324,7 +2379,7 @@ async function doSync(opts) {
     if (await pullMedia()) { main.querySelectorAll('img[data-quiet]').forEach(i => { i.style.visibility = ''; }); hydrateMedia(main); }
     if (meta.dirty) { setSync('dirty'); clearTimeout(pushTimer); pushTimer = setTimeout(() => sync(), 4000); }
     else setSync('ok', 'Synced ' + new Date().toLocaleTimeString());
-    if (!wasEditing && !editing && !mapEditing() && (remoteChanged || opts.render)) render();
+    if (!wasEditing && !editing && !mapEditing() && !askTyping() && (remoteChanged || opts.render)) render();
   } catch (e) {
     setSync('err', e.message);
     if (opts.loud) toast(e.message, 6000);
@@ -2574,6 +2629,7 @@ $('#scrim').onclick = () => document.body.classList.remove('side-open');
 $('#newBtn').onclick = () => { if (!W) return; document.body.classList.remove('side-open'); pickType('New card', t => newCard(t)); };
 $('#syncBtn').onclick = openSettings;
 document.addEventListener('visibilitychange', () => {
+  if (document.hidden && W) flushAsks();
   if (!gh.token || !W) return;
   // Leaving: send what's unsent. Coming back after a while: fetch what changed elsewhere before anything gets tapped.
   if (document.hidden ? meta.dirty : !mapEditing() && Date.now() - meta.lastSync > 30000) sync();
