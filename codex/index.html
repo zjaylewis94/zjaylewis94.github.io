@@ -201,7 +201,7 @@ a.wl.missing{color:var(--bad);border-bottom-color:rgba(224,112,91,.5)}
 .empty-body{color:var(--smoke);font-style:italic}
 section.sub{margin-top:30px}
 .caption{font-style:italic;color:var(--smoke);font-size:16px;margin:-8px 0 16px}
-/* timeline + calendar */
+/* timelines */
 .tlwrap{position:absolute;inset:0;display:flex;flex-direction:column}
 .tl-head{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 12px;background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-bottom:1px solid var(--line)}
 .seg{display:flex;gap:2px}
@@ -234,49 +234,37 @@ section.sub{margin-top:30px}
 .prevnext a{display:flex;flex-direction:column;max-width:48%;color:var(--paper);text-decoration:none;cursor:pointer;font-size:18px;line-height:1.2}
 .prevnext a small{font-family:var(--ui);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--smoke)}
 .prevnext a.nx{text-align:right;margin-left:auto}
-.gameline{max-width:880px;margin:0 auto;padding:18px 18px 80px}
-.gintro{margin-bottom:10px}
-.gact{margin:22px 0 8px}
-.gact h2{display:flex;align-items:center;gap:10px;font-size:28px;font-weight:600;border-bottom:1px solid var(--brass-dim);padding-bottom:4px;margin-bottom:6px}
-.gact h2 span{flex:1}
-.gsum{color:var(--smoke);font-size:16px;margin:0 0 10px}
-.gsteps{position:relative;margin:6px 0 10px;padding-left:4px}
-.gstep{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;margin:0 0 8px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;background:var(--glass)}
-.gstep.pulse{box-shadow:0 0 0 2px var(--glow)}
-.gstep .gn{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--ui);font-weight:700;font-size:13px;background:var(--ink);border:1px solid var(--line);color:var(--smoke)}
-.gstep .gb{flex:1;min-width:0}
-.gstep .gh{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-family:var(--ui);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
-.gstep .gk{color:var(--c);font-weight:700}
-.gstep .gw{color:#5be0c8;text-decoration:none;cursor:pointer}
-.gstep .gt{display:block;font-size:20px;font-weight:600;color:var(--paper);text-decoration:none;line-height:1.2;margin-top:2px;cursor:pointer}
-.gstep p{color:var(--smoke);font-size:15.5px;margin-top:3px}
-.gstep .gtools{display:flex;gap:4px;flex-wrap:wrap;flex:none}
-@media (max-width:820px){.gstep{flex-wrap:wrap}.gstep .gtools{width:100%;justify-content:flex-end}}
+/* game timeline: a flow map */
+.flow{max-width:980px;margin:0 auto;padding:10px 18px 80px}
+.fact{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,500px) minmax(0,1fr);gap:0 20px;padding:20px 0}
+.fact .flab h2{font-size:15px;font-family:var(--ui);font-weight:700;color:var(--lamp);display:inline-block;border-bottom:2px solid currentColor}
+.fact .flab b{display:block;font-family:var(--serif);font-weight:400;font-size:25px;line-height:1.1;margin-top:8px}
+.fact .flab img{width:100%;max-width:210px;aspect-ratio:16/10;object-fit:cover;border-radius:10px;margin-top:10px;display:block}
+.fact .flab .btn{margin-top:8px}
+.fsteps{grid-column:2;min-width:0}
+.fcols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px;align-items:stretch}
+.fcell{min-width:0;display:flex;flex-direction:column;align-items:center}
+.fbox{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;min-height:52px;width:100%;max-width:270px;padding:9px 12px;text-align:center;
+  font-size:18px;line-height:1.2;color:var(--paper);text-decoration:none;background:var(--glass);border:1.5px solid rgba(251,238,224,.42);border-radius:10px;cursor:pointer;overflow-wrap:anywhere}
+.fbox:hover{border-color:var(--lamp)}
+.fbox.pulse{box-shadow:0 0 0 3px var(--glow)}
+.fbox.open{border-style:dashed;border-color:var(--lamp)}
+.fbox.open small{font-family:var(--ui);font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--lamp);margin-top:3px}
+.fbox.plain{cursor:default}
+.farr{position:relative;height:38px;margin:3px 0}
+.farr.fan{height:50px}
+.farr svg{position:absolute;inset:0;width:100%;height:calc(100% - 5px);overflow:visible}
+.farr path{fill:none;stroke:var(--paper);stroke-opacity:.6;stroke-width:1.6;vector-effect:non-scaling-stroke}
+.farr i{position:absolute;bottom:0;transform:translateX(-50%);border:6px solid transparent;border-top:9px solid var(--paper);border-bottom:0;opacity:.8}
+.fwave{display:block;width:100%;height:20px;opacity:.55}
+.fwave path{fill:none;stroke:var(--paper);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.gtools{display:flex;gap:4px;justify-content:center;margin-top:6px;flex-wrap:wrap}
+@media (max-width:820px){.flow{padding:6px 14px 70px}.fact{display:block;padding:14px 0}.fact .flab{display:flex;align-items:baseline;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+  .fact .flab b{margin:0;font-size:22px}.fact .flab img{display:none}.fcols{gap:8px}.fcols.many .fbox{font-size:16px;padding:8px 6px}}
+.actlbl{font-family:var(--ui);font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--smoke);padding:9px 12px 3px 22px}
+.item .num{flex:none;width:19px;text-align:right;font-family:var(--ui);font-size:12.5px;color:var(--smoke)}
+.item .opn{flex:none;font-family:var(--ui);font-size:12px;color:var(--lamp)}
 .tl-undated{padding:16px 18px 40px;max-width:900px}
-.cal{padding:12px;max-width:1150px;margin:0 auto}
-.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.calwd{font-family:var(--ui);font-size:12px;color:var(--smoke);text-align:center;letter-spacing:.1em;text-transform:uppercase}
-.calday{min-height:104px;border-radius:10px;background:rgba(42,29,54,.55);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid rgba(251,238,224,.08);
-  padding:5px;font-family:var(--ui);font-size:13px;cursor:pointer;overflow:hidden;min-width:0}
-.calday:hover{border-color:var(--brass-dim)}
-.calday.blank{background:transparent;border:0;cursor:default;-webkit-backdrop-filter:none;backdrop-filter:none}
-.calday .n{color:var(--smoke);font-weight:700}
-.calday .ce{display:flex;gap:4px;align-items:center;margin-top:3px;font-size:12px;color:var(--paper);background:rgba(0,0,0,.3);border-radius:6px;padding:2px 4px;text-decoration:none;min-width:0}
-.calday .ce span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.calday .ce img{width:24px;height:24px;border-radius:4px;object-fit:cover;flex:none}
-.calday .span{height:4px;border-radius:2px;margin-top:3px}
-.calyear{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
-.calmini{background:rgba(42,29,54,.55);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-radius:12px;padding:8px 10px;cursor:pointer;border:1px solid rgba(251,238,224,.08)}
-.calmini:hover{border-color:var(--brass-dim)}
-.calmini h4{font-family:var(--ui);color:var(--brass);font-size:13px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
-.calmini .g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;font-family:var(--ui);font-size:11px;color:var(--smoke);text-align:center}
-.calmini .g span.has{color:var(--ink);background:var(--lamp);border-radius:50%;font-weight:700}
-@media (max-width:820px){
-  .calday{min-height:60px;padding:3px;font-size:11px}
-  .calday .ce{padding:1px}
-  .calday .ce span{display:none}
-  .calgrid{gap:3px}
-}
 .emblem{width:46px;height:46px;border-radius:10px;object-fit:contain;vertical-align:middle;margin-right:10px;background:rgba(0,0,0,.25)}
 .item img.ic{width:16px;height:16px;border-radius:4px;object-fit:contain;flex:none}
 .bgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:8px}
@@ -476,7 +464,7 @@ article.cardpage nav.toc a,article.cardpage nav.toc span{white-space:nowrap;flex
 @media(max-width:860px){.body.panels{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.cmp{grid-template-columns:minmax(0,1fr);gap:6px}.panel{padding:11px 13px 12px}}
 /* ---------- one site, three looks: Home (night), Story (white), Places (sand). Titles share one face, text shares another. ---------- */
-h1,h2,.modal h2,h1.title,.home h1,.gact h2,.centered h2,.form .ttl{font-family:var(--serif);font-weight:400}
+h1,h2,.modal h2,h1.title,.home h1,.centered h2,.form .ttl{font-family:var(--serif);font-weight:400}
 textarea.inp{font-family:var(--text);font-size:16.5px}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 .logo{font-family:var(--serif);font-weight:400;font-size:21px;letter-spacing:.02em;color:var(--paper)}
@@ -878,6 +866,7 @@ function renderTabs() {
   const counts = {}; let all = 0;
   let parked = 0;
   W.cards.forEach(c => { if (isBacklog(c)) parked++; else { counts[c.type] = (counts[c.type] || 0) + 1; all++; } });
+  counts.event = W.game.length + looseEvents().length;
   const tab = (k, label, icon, color, n) => `<button data-tab="${k}" class="${ui.fType === k ? 'on' : ''}"${color ? ` style="--c:${color}"` : ''}>${icon ? `<span class="ti">${icon}</span>` : ''}${label}<span class="tn">${n}</span></button>`;
   el.innerHTML = tab('all', 'All', '', '', all) + Object.entries(TYPES).filter(([k]) => counts[k] || ui.fType === k).map(([k, t]) => tab(k, t.plural, t.icon, t.color, counts[k] || 0)).join('') +
     `<span class="tsep"></span>` + tab('backlog', 'Backlog', '⌛', STATUSES.backlog.color, parked);
@@ -895,11 +884,13 @@ function renderList() {
   for (let p = curC && card(curC.parent); p && openPath.size < 12; p = card(p.parent)) openPath.add(p.id);
   for (const [k, t] of Object.entries(TYPES)) {
     const inType = shown.filter(c => c.type === k);
-    if (!inType.length) continue;
+    const asSteps = k === 'event' && ui.fType !== 'backlog' && W.game.length > 0;
+    if (!inType.length && !(asSteps && (ui.fType === 'all' || ui.fType === 'event'))) continue;
     const folded = foldG[k] && !(curC && curC.type === k);
     html += `<button class="grp${folded ? ' folded' : ''}" data-foldgrp="${k}" style="--c:${t.color}"><span class="chev">▾</span><span class="gi">${t.icon}</span>${t.plural}` +
-      `<span class="n">${inType.length}</span></button>`;
+      `<span class="n">${asSteps ? W.game.length + looseEvents().length : inType.length}</span></button>`;
     if (folded) continue;
+    if (asSteps) { html += stepList(cur); continue; }
     html += '<div class="grp-items">';
     const kids = {};
     inType.forEach(c => { const p = c.parent && ids.has(c.parent) ? c.parent : ''; (kids[p] = kids[p] || []).push(c); });
@@ -918,6 +909,19 @@ function renderList() {
   }
   $('#list').innerHTML = html || `<div class="none" style="padding:14px">${ui.fType === 'backlog' ? 'The Backlog is empty.' : 'Nothing here yet.'}</div>`;
   hydrateMedia($('#list'));
+}
+
+// The Events list is the Game timeline as a list: one source (acts + steps), so the two never disagree.
+const isOpenStep = s => /^\[OPEN\]/.test(s.title);
+const stepName = s => (s.title || (card(s.card) || {}).title || 'Untitled step').replace(/^\[OPEN\]\s*/, '');
+const looseEvents = () => { const used = new Set(W.game.map(s => s.card)); return W.cards.filter(c => c.type === 'event' && !isBacklog(c) && !used.has(c.id)); };
+function stepList(cur) {
+  let n = 0;
+  const loose = looseEvents().sort((a, b) => (a.order - b.order) || a.title.localeCompare(b.title));
+  return `<div class="grp-items">${actList().map(a => `<div class="actlbl">${esc(a.name)}</div>` + stepsOf(a.id).map(s => {
+    n++;
+    return `<button class="item${s.card && s.card === cur ? ' cur' : ''}" ${s.card && card(s.card) ? `data-open="${esc(s.card)}"` : `data-openstep="${esc(s.id)}"`}><span class="num">${n}</span><span class="t">${esc(stepName(s))}</span>${isOpenStep(s) ? '<span class="opn">open</span>' : ''}</button>`;
+  }).join('')).join('')}${loose.length ? '<div class="actlbl">Not in the game steps yet</div>' + loose.map(c => `<button class="item${c.id === cur ? ' cur' : ''}" data-open="${esc(c.id)}"><span class="num">·</span><span class="t">${esc(c.title)}</span></button>`).join('') : ''}</div>`;
 }
 
 /* ---------- routing ---------- */
@@ -945,7 +949,7 @@ function render() {
   document.body.dataset.page = page;
   document.body.classList.toggle('nolist', !['card', 'cards', 'graph'].includes(page));
   const rc = r.v === 'card' && r.id && W && card(r.id);
-  if (rc && (ui.fType === 'backlog' ? !isBacklog(rc) : (isBacklog(rc) || (ui.fType !== 'all' && rc.type !== ui.fType)))) {
+  if (rc && (ui.fType === 'backlog' ? !isBacklog(rc) : (isBacklog(rc) || (ui.fType !== 'all' && rc.type !== ui.fType && !(ui.fType === 'event' && W.game.some(s => s.card === rc.id)))))) {
     ui.fType = isBacklog(rc) ? 'backlog' : (ui.fType === 'backlog' ? 'all' : rc.type); $('#fType').value = ui.fType; saveJSON(UI_KEY, ui);
   }
   renderList(); applyBg();
@@ -1222,8 +1226,8 @@ function renderStory() {
   // Blanks: open questions first (most useful), then empty and thin cards, then undated events
   const qs = []; live.forEach(c => openQuestions(c).forEach(t => qs.push({ c, t })));
   const empty = live.filter(c => !c.body.trim() && c.type !== 'note');
-  const thinCards = live.filter(c => c.body.trim() && thin(c) && ['story', 'character', 'location', 'faction', 'event'].includes(c.type) && !W.cards.some(k => k.parent === c.id));
-  const undated = live.filter(c => c.type === 'event' && !parseDate(c.date));
+  const undated = looseEvents().filter(c => !parseDate(c.date)), inGame = new Set(W.game.map(s => s.card));
+  const thinCards = live.filter(c => c.body.trim() && thin(c) && !inGame.has(c.id) && ['story', 'character', 'location', 'faction', 'event'].includes(c.type) && !W.cards.some(k => k.parent === c.id));
   const total = qs.length + empty.length + thinCards.length + undated.length;
   main.innerHTML = `<article class="storyview">
     <div class="badges"><span class="badge" style="color:${TYPES.story.color};border-color:${TYPES.story.color}">${TYPES.story.icon} Overview</span></div>
@@ -1765,7 +1769,7 @@ async function mapAct(a, el) {
   }
 }
 
-/* ---------- timeline + calendar ---------- */
+/* ---------- timelines ---------- */
 // Any card with a `date` ("2049", "2049-03" or "2049-03-14"; negative years are BCE) sits on the timeline,
 // with an optional `dateEnd` for spans. Eras are coloured ranges in `world.eras`.
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -1791,18 +1795,18 @@ const eraList = () => W.eras.map(e => ({ e, a: parseDate(e.start), b: parseDate(
 const TL = { ppy: null };
 
 function renderTimeline() {
-  const mode = ui.tlMode || 'line';
+  const mode = ui.tlMode === 'game' ? 'game' : 'line';
   main.innerHTML = `<div class="tlwrap"><div class="tl-head">
       <div class="seg"><button class="btn small${mode === 'line' ? ' on' : ''}" data-act="tl-mode" data-v="line" title="The whole story, in dates">Canon</button>
-        <button class="btn small${mode === 'cal' ? ' on' : ''}" data-act="tl-mode" data-v="cal">Calendar</button>
         <button class="btn small${mode === 'game' ? ' on' : ''}" data-act="tl-mode" data-v="game" title="The order the player meets it">Game</button></div>
       <span id="tlctl" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"></span>
       ${mode === 'game' ? '' : `<span style="margin-left:auto;display:flex;gap:6px"><button class="btn small" data-act="tl-eras">Eras</button><button class="btn small solid" data-act="new-event">+ Event</button></span>`}
     </div><div id="tlbody"></div></div>`;
-  mode === 'game' ? drawGame() : mode === 'line' ? drawLine() : drawCal();
+  mode === 'game' ? drawGame() : drawLine();
 }
 function undatedHtml() {
-  const und = W.cards.filter(c => c.type === 'event' && !isBacklog(c) && !parseDate(c.date))
+  const und = W.cards.filter(c => !isBacklog(c) && !parseDate(c.date) && (c.type === 'lore' && getField(c, 'When')))
+    .concat(looseEvents().filter(c => !parseDate(c.date)))
     .sort((a, b) => (parseFloat(getField(a, 'Order')) || 0) - (parseFloat(getField(b, 'Order')) || 0) || a.title.localeCompare(b.title));
   return und.length ? `<div class="tl-undated"><h3 class="hint" style="letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px">Events without a date</h3>
     <div class="chips">${und.map(c => chip(c, getField(c, 'When') ? `<span class="lbl">${esc(getField(c, 'When'))}</span> ` : '')).join('')}</div>
@@ -1889,48 +1893,6 @@ function drawLine(prevPpy) {   // prevPpy: keep the centre after a zoom; false: 
   body.onwheel = e => { if (!e.ctrlKey) return; e.preventDefault(); zoomLine(Math.exp(-e.deltaY * 0.004)); };
 }
 
-function drawCal() {
-  const body = $('#tlbody'), items = dated();
-  if (ui.calY == null) {
-    const last = [...items].reverse().find(x => x.a.m), now = new Date();
-    ui.calY = last ? last.a.y : now.getFullYear(); ui.calM = last ? last.a.m : now.getMonth() + 1;
-  }
-  const y = ui.calY, m = ui.calM, yearView = ui.calView === 'year';
-  $('#tlctl').innerHTML = `<button class="btn small" data-act="cal-nav" data-v="-1">‹</button>
-    <span class="pill hint" style="font-size:15px;color:var(--paper)">${yearView ? (y < 0 ? -y + ' BCE' : y) : MONTHS[m - 1] + ' ' + (y < 0 ? -y + ' BCE' : y)}</span>
-    <button class="btn small" data-act="cal-nav" data-v="1">›</button>
-    <button class="btn small${yearView ? ' on' : ''}" data-act="cal-view" data-v="year">Year</button><button class="btn small${yearView ? '' : ' on'}" data-act="cal-view" data-v="month">Month</button>
-    <input class="inp" id="calYear" type="number" value="${y}" style="width:90px;padding:4px 6px" title="Jump to year">`;
-  const utc = (yy, mm, dd) => { const d = new Date(Date.UTC(2000, mm - 1, dd)); d.setUTCFullYear(yy); return d; };
-  const daysIn = (yy, mm) => { const d = utc(yy, mm + 1, 0); return d.getUTCDate(); };
-  const onDay = (yy, mm, dd) => items.filter(x => x.a.y === yy && x.a.m === mm && x.a.d === dd);
-  const spans = (yy, mm, dd) => { const t = yy + (mm - 1) / 12 + (dd - 1) / 365; return items.filter(x => x.b && x.a.t < t && x.b.t >= t); };
-  if (yearView) {
-    body.innerHTML = `<div class="cal"><div class="calyear">${MONTHS.map((name, k) => {
-      const mm = k + 1, first = utc(y, mm, 1).getUTCDay(), n = daysIn(y, mm);
-      const has = new Set(items.filter(x => x.a.y === y && x.a.m === mm && x.a.d).map(x => x.a.d));
-      const monthOnly = items.filter(x => x.a.y === y && x.a.m === mm && !x.a.d).length;
-      return `<div class="calmini" data-act="cal-month" data-v="${mm}"><h4>${name}${monthOnly ? ` · ${monthOnly}` : ''}</h4><div class="g">${'<i></i>'.repeat(first)}${Array.from({ length: n }, (_, d) => `<span class="${has.has(d + 1) ? 'has' : ''}">${d + 1}</span>`).join('')}</div></div>`;
-    }).join('')}</div>${undatedHtml()}</div>`;
-    return;
-  }
-  const first = utc(y, m, 1).getUTCDay(), n = daysIn(y, m);
-  const monthOnly = items.filter(x => x.a.y === y && x.a.m === m && !x.a.d);
-  const cells = [];
-  for (let k = 0; k < first; k++) cells.push('<div class="calday blank"></div>');
-  for (let d = 1; d <= n; d++) {
-    const evs = onDay(y, m, d), sp = spans(y, m, d);
-    const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-    cells.push(`<div class="calday" data-act="cal-new" data-v="${iso}" title="Add an event on ${esc(fmtDate(parseDate(iso)))}"><span class="n">${d}</span>
-      ${sp.map(x => `<div class="span" style="background:${typeOf(x.c).color}" title="${esc(x.c.title)}"></div>`).join('')}
-      ${evs.slice(0, 3).map(x => `<a class="ce" data-id="${esc(x.c.id)}">${x.c.img ? `<img data-media="${esc(x.c.img)}" alt="">` : `<i class="pip" style="background:${typeOf(x.c).color}"></i>`}<span>${esc(x.c.title)}</span></a>`).join('')}
-      ${evs.length > 3 ? `<small class="hint">+${evs.length - 3} more</small>` : ''}</div>`);
-  }
-  body.innerHTML = `<div class="cal">${monthOnly.length ? `<div class="chips" style="margin-bottom:10px"><span class="hint" style="align-self:center">This month:</span>${monthOnly.map(x => chip(x.c)).join('')}</div>` : ''}
-    <div class="calgrid">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<div class="calwd">${d}</div>`).join('')}${cells.join('')}</div>${undatedHtml()}</div>`;
-  hydrateMedia(body);
-}
-
 function openEras() {
   const box = modal(`<h2>Eras</h2><p>Long stretches of history, drawn as coloured bands above the timeline. Years can be negative for BCE.</p>
     <div id="eraRows"></div><div class="row"><button class="btn" data-act="era-add">+ Era</button><button class="btn solid" data-close>Done</button></div>`);
@@ -1949,7 +1911,7 @@ function openEras() {
     clearTimeout(box._t); box._t = setTimeout(() => changed(), 500);
   });
   box.addEventListener('click', e => {
-    if (e.target.dataset.act === 'era-add') { W.eras.push({ id: uid('e'), name: 'New era', start: String(ui.calY || new Date().getFullYear()), end: '', color: ERA_COLORS[W.eras.length % ERA_COLORS.length], updated: Date.now() }); changed(); draw(); }
+    if (e.target.dataset.act === 'era-add') { W.eras.push({ id: uid('e'), name: 'New era', start: String(new Date().getFullYear()), end: '', color: ERA_COLORS[W.eras.length % ERA_COLORS.length], updated: Date.now() }); changed(); draw(); }
     const del = e.target.dataset.eradel;
     if (del) { W.deleted[del] = Date.now(); W.eras = W.eras.filter(x => x.id !== del); changed(); draw(); }
   });
@@ -1962,20 +1924,15 @@ function timelineAct(a, v) {
     case 'tl-mode': ui.tlMode = v; saveJSON(UI_KEY, ui); if (route().id) history.replaceState(null, '', '#/timeline'); return renderTimeline();
     case 'tl-zoom': if (v === 'fit') { TL.ppy = null; return drawLine(false); } return zoomLine(v === 'in' ? 1.7 : 1 / 1.7);
     case 'tl-eras': return openEras();
-    case 'cal-view': ui.calView = v; saveJSON(UI_KEY, ui); return drawCal();
-    case 'cal-month': ui.calView = 'month'; ui.calM = +v; saveJSON(UI_KEY, ui); return drawCal();
-    case 'cal-nav':
-      if (ui.calView === 'year') ui.calY += +v;
-      else { ui.calM += +v; if (ui.calM < 1) { ui.calM = 12; ui.calY--; } if (ui.calM > 12) { ui.calM = 1; ui.calY++; } }
-      saveJSON(UI_KEY, ui); return drawCal();
-    case 'cal-new': return newCard('event', null, { date: v });
   }
 }
 
 /* ---------- game timeline ----------
    The Canon timeline is the whole story in dates. The Game timeline is the order the player meets it, for level design:
    acts (world.acts) hold steps (world.game). A step = { id, act, order, kind, title, card, where, note, updated }.
-   card = the card it's about (a puzzle, a beat, an item); where = the location card it happens in. */
+   card = the card it's about (a puzzle, a beat, an item); where = the location card it happens in.
+   `fork: true` on steps in a row puts them side by side, as branches that split and join again.
+   A title that starts with [OPEN] is drawn dashed: a hint of what goes there, still undecided. */
 const STEP_KINDS = {
   beat:   { label: 'Story beat', icon: '❦', color: '#e9a3c9' },
   puzzle: { label: 'Puzzle',     icon: '⧉', color: '#6fd08c' },
@@ -1987,32 +1944,36 @@ const STEP_KINDS = {
 const actList = () => [...W.acts].sort((a, b) => (a.order - b.order) || a.name.localeCompare(b.name));
 const stepsOf = actId => W.game.filter(s => s.act === actId).sort((a, b) => a.order - b.order);
 function gameStepsFor(cardId) { return W.game.filter(s => s.card === cardId || s.where === cardId); }
+function flowRows(list) {
+  const rows = [];
+  list.forEach((s, i) => { if (s.fork && i && list[i - 1].fork) rows[rows.length - 1].push(s); else rows.push([s]); });
+  return rows;
+}
+// The arrows between two rows: straight down, splitting into branches, or joining again.
+function flowArrow(a, b) {
+  const xs = n => Array.from({ length: n }, (_, i) => (i + .5) / n * 100), from = xs(a), to = xs(b);
+  const lines = a > 1 && b > 1 ? [...from.map(x => [x, 50]), ...to.map(x => [50, x])] : from.flatMap(x => to.map(y => [x, y]));
+  return `<div class="farr${a > 1 || b > 1 ? ' fan' : ''}" aria-hidden="true"><svg viewBox="0 0 100 40" preserveAspectRatio="none">${lines.map(([x, y]) => `<path d="M${x} 0C${x} 22 ${y} 14 ${y} 40"/>`).join('')}</svg>${to.map(x => `<i style="left:${x}%"></i>`).join('')}</div>`;
+}
 function drawGame() {
   $('#tlctl').innerHTML = `<button class="btn small${ui.gameEdit ? ' solid' : ''}" data-act="gm-edit">${ui.gameEdit ? 'Done' : 'Edit'}</button>`;
-  const ed = !!ui.gameEdit, acts = actList();
-  let n = 0;
-  const step = s => {
-    const k = STEP_KINDS[s.kind] || STEP_KINDS.beat, c = s.card && card(s.card), w = s.where && card(s.where);
-    n++;
-    return `<div class="gstep" data-step="${esc(s.id)}" style="--c:${k.color}">
-      <span class="gn">${n}</span>
-      <div class="gb"><div class="gh"><span class="gk">${k.icon} ${k.label}</span>${w ? `<a class="gw wl" data-id="${esc(w.id)}">⌖ ${esc(w.title)}</a>` : ''}</div>
-        ${c ? `<a class="gt" data-id="${esc(c.id)}">${esc(s.title || c.title)}</a>` : `<span class="gt">${esc(s.title || 'Untitled step')}</span>`}
-        ${s.note ? `<p>${inline(s.note, null)}</p>` : ''}</div>
+  const ed = !!ui.gameEdit;
+  const box = s => {
+    const c = s.card && card(s.card), open = isOpenStep(s);
+    return `<div class="fcell"><a class="fbox${open ? ' open' : ''}${c ? '' : ' plain'}" data-step="${esc(s.id)}"${c ? ` data-id="${esc(c.id)}" href="#"` : ''}><span>${esc(stepName(s))}</span>${open ? '<small>(open)</small>' : ''}</a>
       ${ed ? `<span class="gtools"><button class="btn small" data-act="gm-up" data-v="${esc(s.id)}" title="Earlier">↑</button><button class="btn small" data-act="gm-down" data-v="${esc(s.id)}" title="Later">↓</button>
-        <button class="btn small" data-act="gm-step" data-v="${esc(s.id)}">Edit</button></span>` : ''}
-    </div>`;
+        <button class="btn small" data-act="gm-step" data-v="${esc(s.id)}">Edit</button></span>` : ''}</div>`;
   };
-  $('#tlbody').innerHTML = `<div class="gameline">
-    <p class="hint gintro">The order the player meets the story, Act 0 to the end. Tap a step to open its card.${ed ? '' : ' Edit to add, move or change steps.'}</p>
-    ${acts.map(a => `<section class="gact" id="act-${esc(a.id)}">
-      <h2><span>${esc(a.name)}</span>${ed ? `<button class="btn small" data-act="gm-act" data-v="${esc(a.id)}">Edit act</button>` : ''}</h2>
-      ${a.summary ? `<p class="gsum">${inline(a.summary, null)}</p>` : ''}
-      <div class="gsteps">${stepsOf(a.id).map(step).join('') || '<p class="none">No steps yet.</p>'}</div>
-      ${ed ? `<button class="btn small" data-act="gm-add" data-v="${esc(a.id)}">+ Step</button>` : ''}
-    </section>`).join('') || '<p class="none">No acts yet. Tap Edit, then + Act.</p>'}
-    ${ed ? '<div class="tools"><button class="btn" data-act="gm-addact">+ Act</button></div>' : ''}
-  </div>`;
+  const act = a => {
+    const rows = flowRows(stepsOf(a.id)), [no, ...rest] = a.name.split('·');
+    return `<section class="fact" id="act-${esc(a.id)}"><div class="flab"><h2>${esc(no.trim())}</h2>${rest.length ? `<b>${esc(rest.join('·').trim())}</b>` : ''}${a.img ? `<img data-media="${esc(a.img)}" alt="">` : ''}${ed ? `<button class="btn small" data-act="gm-act" data-v="${esc(a.id)}">Edit act</button>` : ''}</div>
+      <div class="fsteps">${rows.map((r, i) => (i ? flowArrow(rows[i - 1].length, r.length) : '') + `<div class="fcols${r.length > 1 ? ' many' : ''}" style="--n:${r.length}">${r.map(box).join('')}</div>`).join('') || '<p class="none">No steps yet.</p>'}
+      ${ed ? `<div style="text-align:center;margin-top:14px"><button class="btn small" data-act="gm-add" data-v="${esc(a.id)}">+ Step</button></div>` : ''}</div></section>`;
+  };
+  const wave = '<svg class="fwave" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10C8 0 16 0 25 10S42 20 50 10 67 0 75 10 92 20 100 10"/></svg>';
+  $('#tlbody').innerHTML = `<div class="flow">${actList().map(act).join(wave) || '<p class="none">No acts yet. Tap Edit, then + Act.</p>'}
+    ${ed ? '<div class="tools"><button class="btn" data-act="gm-addact">+ Act</button></div>' : ''}</div>`;
+  hydrateMedia($('#tlbody'));
 }
 function editStep(s, isNew) {
   const kinds = Object.entries(STEP_KINDS).map(([k, t]) => `<option value="${k}"${k === s.kind ? ' selected' : ''}>${t.label}</option>`).join('');
@@ -2023,6 +1984,8 @@ function editStep(s, isNew) {
     <div class="two"><label>About (card)<button type="button" class="btn" data-pickf="card">${s.card && card(s.card) ? esc(card(s.card).title) : 'Pick a card…'}</button></label>
       <label>Where<button type="button" class="btn" data-pickf="where">${s.where && card(s.where) ? esc(card(s.where).title) : 'Pick a place…'}</button></label></div>
     <label>Note<textarea class="inp" name="note" rows="3" placeholder="What the player does or learns here">${esc(s.note || '')}</textarea></label>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="fork"${s.fork ? ' checked' : ''} style="width:auto"> Side by side: ticked steps in a row become branches</label>
+    <p class="hint">Not decided yet? Start the title with [OPEN] and a short hint.</p>
     <div class="row"><button class="btn solid" type="submit">Save</button><button class="btn" type="button" data-close>Cancel</button>
       ${isNew ? '' : '<button class="btn danger" type="button" data-gdel>Delete step</button>'}</div></form>`);
   const draft = { card: s.card || null, where: s.where || null };
@@ -2043,6 +2006,7 @@ function editStep(s, isNew) {
     const el = e.target.elements;
     if (el.act.value !== s.act) s.order = stepsOf(el.act.value).reduce((m, x) => Math.max(m, x.order), 0) + 1;
     Object.assign(s, { kind: el.kind.value, act: el.act.value, title: el.title.value.trim(), note: el.note.value.trim(), card: draft.card, where: draft.where, updated: Date.now() });
+    if (el.fork.checked) s.fork = true; else delete s.fork;
     if (isNew) W.game.push(s);
     changed(); box.remove(); drawGame();
   };
@@ -2480,6 +2444,8 @@ document.addEventListener('click', async e => {
   if (fc) { e.preventDefault(); ui.foldC = ui.foldC || {}; const id = fc.dataset.foldcard; if (ui.foldC[id]) delete ui.foldC[id]; else ui.foldC[id] = 1; saveJSON(UI_KEY, ui); return renderList(); }
   const open = t.closest('[data-open]');
   if (open) return openCard(open.dataset.open);
+  const ost = t.closest('[data-openstep]');
+  if (ost) return go('#/timeline/game/' + encodeURIComponent(ost.dataset.openstep));
   const ft = t.closest('[data-ftype]');
   if (ft) { ui.fType = ft.dataset.ftype; $('#fType').value = ui.fType; saveJSON(UI_KEY, ui); go('#/cards'); renderList(); if (matchMedia('(max-width:820px)').matches) setTimeout(() => document.body.classList.add('side-open'), 60); return; }
   const stb = t.closest('[data-status]');
@@ -2492,7 +2458,7 @@ document.addEventListener('click', async e => {
   if (dr) { W.deleted[dr.dataset.delrel] = Date.now(); W.relations = W.relations.filter(r => r.id !== dr.dataset.delrel); changed(); return render(); }
   const act = t.closest('[data-act]'); if (!act || act.tagName === 'SELECT') return;
   if (act.dataset.act.startsWith('m-')) return mapAct(act.dataset.act.slice(2), act);
-  if (/^(tl|cal)-/.test(act.dataset.act)) return timelineAct(act.dataset.act, act.dataset.v);
+  if (act.dataset.act.startsWith('tl-')) return timelineAct(act.dataset.act, act.dataset.v);
   if (act.dataset.act.startsWith('gm-')) return gameAct(act.dataset.act, act.dataset.v);
   const c = W && route().id ? card(route().id) : null;
   switch (act.dataset.act) {
@@ -2520,7 +2486,7 @@ document.addEventListener('click', async e => {
     case 'tog-mentions': ui.showMentions = !ui.showMentions; saveJSON(UI_KEY, ui); G.keep = true; return render();
     case 'relayout': layoutGraph(G.nodes, G.edges, true); changed(); G.keep = false; return render();
     case 'fit': return fitGraph();
-    case 'new-event': return newCard('event');
+    case 'new-event': return newCard('lore');
   }
 });
 // Keep unsaved form text when an image action re-renders the edit form.
@@ -2536,7 +2502,6 @@ function addRel(a, b, label) {
   changed(); toast('Connected'); render();
 }
 document.addEventListener('change', e => {
-  if (e.target.id === 'calYear') { ui.calY = Math.round(+e.target.value) || ui.calY; saveJSON(UI_KEY, ui); return drawCal(); }
 });
 
 /* ---------- boot ---------- */
