@@ -624,7 +624,7 @@ let gh = loadJSON(GH_KEY, DEFAULT_GH);
 let ui = loadJSON(UI_KEY, { fType: 'all', showMentions: true, mapId: null });
 const media = {};              // id -> dataURL (in-memory cache of IndexedDB "media")
 let cache = {};                // derived indexes; cleared on every change
-let editing = null;            // { id, dirty } while a card form is open
+let editing = null;            // { id, dirty, from } while a card form is open; `from` is the card the form was filled with
 let syncState = 'local', syncMsg = '';
 
 const $ = s => document.querySelector(s);
@@ -675,11 +675,11 @@ function normalize(w) {
 }
 const card = id => (cache.byId || buildById())[id];
 function buildById() { cache.byId = {}; W.cards.forEach(c => { cache.byId[c.id] = c; }); return cache.byId; }
-let saveTimer = null, pushTimer = null;
+let saveTimer = null, pushTimer = null, edits = 0;
 function changed(opts) {
   cache = {};
   W.updated = Date.now();
-  meta.dirty = true;
+  meta.dirty = true; edits++;
   clearTimeout(saveTimer); saveTimer = setTimeout(saveLocal, 250);
   if (gh.token && !(opts && opts.noPush)) { clearTimeout(pushTimer); pushTimer = setTimeout(() => sync(), 4000); }
   setSync(gh.token ? 'dirty' : 'local');
@@ -1292,7 +1292,8 @@ function renderEdit(c) {
   hydrateMedia(main);
   const f = $('#ed');
   f.addEventListener('input', () => { editing.dirty = true; });
-  f.addEventListener('submit', e => { e.preventDefault(); saveEdit(c, f); });
+  editing.from = JSON.parse(JSON.stringify(c));
+  f.addEventListener('submit', e => { e.preventDefault(); saveEdit(card(c.id) || c, f); });
   const ta = f.elements.body;
   ta.addEventListener('input', () => autocomplete(ta));
   ta.addEventListener('keydown', e => {
@@ -1308,13 +1309,17 @@ function saveEdit(c, f) {
   const el = f.elements, title = el.title.value.trim();
   if (!title) return;
   const list = s => s.split(',').map(x => x.trim()).filter(Boolean);
-  Object.assign(c, {
+  const from = (editing && editing.from) || c, form = Object.assign({}, from, {
     title, type: el.type.value, status: el.status.value, aliases: list(el.aliases.value), tags: list(el.tags.value),
     parent: el.parent.value || null, autolink: el.autolink.checked, body: el.body.value.replace(/\s+$/, ''),
     bg: el.bg.value || null, imgCaption: el.imgCaption.value.trim(), date: el.date.value.trim(), dateEnd: el.dateEnd.value.trim(),
     fields: [...f.querySelectorAll('.frow')].map(r => ({ k: r.querySelector('[data-fk]').value.trim(), v: r.querySelector('[data-fv]').value.trim() })).filter(x => x.k || x.v),
   });
-  touch(c); changed(); editing = null; toast('Saved'); render();
+  // A sync may have brought newer text while the form was open: keep both.
+  let other = null;
+  Object.assign(c, mergeProps(from, form, JSON.parse(JSON.stringify(c)), true, text => { other = text; }));
+  if (other !== null) W.cards.push(clashCard(c, other, Date.now()));
+  touch(c); changed(); editing = null; toast(other !== null ? 'Saved. A newer text clashed, it is in the Backlog.' : 'Saved', other !== null ? 6000 : 0); render();
 }
 function autocomplete(ta) {
   const ac = $('#ac');
@@ -2160,24 +2165,104 @@ async function ghError(r) {
   if (r.status === 404) return 'Repo or branch not found (404). Check the token can see the private repo.';
   return `GitHub ${r.status}: ${m}`;
 }
-// Newest edit wins per card / connection / map; deletions are kept as tombstones.
-function merge(a, b) {
-  const out = blankWorld();
-  for (const src of [a.deleted || {}, b.deleted || {}]) for (const k in src) out.deleted[k] = Math.max(out.deleted[k] || 0, src[k]);
-  const pick = (xs, ys) => {
-    const m = {};
-    [...xs, ...ys].forEach(x => { if (!m[x.id] || (x.updated || 0) > (m[x.id].updated || 0)) m[x.id] = x; });
-    return Object.values(m).filter(x => !(out.deleted[x.id] >= (x.updated || 0)));
+// Three-way merge: `base` is the version this device last synced. A side that didn't change never overwrites one that did.
+// If both changed, their changes are combined; on the very same line the newer one stays and the other text goes to the Backlog.
+const same = (x, y) => x === y || JSON.stringify(x) === JSON.stringify(y);
+const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+function lineMatches(o, x) {
+  const n = o.length, m = x.length, L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1)), out = [];
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = o[i] === x[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  for (let i = 0, j = 0; i < n && j < m;) { if (o[i] === x[j]) out[i++] = j++; else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
+  return out;
+}
+function mergeText(base, a, b, aNewer) {
+  if (same(a, b) || same(b, base)) return { text: a, clash: false };
+  if (same(a, base)) return { text: b, clash: false };
+  const o = (base || '').split('\n'), x = (a || '').split('\n'), y = (b || '').split('\n'), mx = lineMatches(o, x), my = lineMatches(o, y), out = [];
+  let clash = false;
+  const settle = (oc, xc, yc) => {
+    if (same(xc, yc) || same(yc, oc)) return xc;
+    if (same(xc, oc)) return yc;
+    if (!oc.length) return [...yc, ...xc.filter(l => !l.trim() || !yc.includes(l))];
+    if (oc.length === xc.length && oc.length === yc.length && oc.length > 1) return oc.flatMap((l, k) => settle([l], [xc[k]], [yc[k]]));
+    clash = true; return aNewer ? xc : yc;
   };
-  out.cards = pick(a.cards, b.cards); out.relations = pick(a.relations, b.relations); out.maps = pick(a.maps, b.maps);
-  out.canvas = Object.assign({}, b.canvas, a.canvas);
-  out.templates = Object.assign({}, b.templates, a.templates);
-  out.backgrounds = pick(a.backgrounds || [], b.backgrounds || []);
-  out.eras = pick(a.eras || [], b.eras || []);
-  out.acts = pick(a.acts || [], b.acts || []); out.game = pick(a.game || [], b.game || []);
-  out.theme = (a.updated || 0) >= (b.updated || 0) ? Object.assign({}, b.theme, a.theme) : Object.assign({}, a.theme, b.theme);
+  let i = 0, ix = 0, iy = 0;
+  for (let k = 0; k <= o.length; k++) {
+    const end = k === o.length;
+    if (!end && (mx[k] === undefined || my[k] === undefined)) continue;
+    const ex = end ? x.length : mx[k], ey = end ? y.length : my[k];
+    out.push(...settle(o.slice(i, k), x.slice(ix, ex), y.slice(iy, ey)));
+    if (!end) out.push(o[k]);
+    i = k + 1; ix = ex + 1; iy = ey + 1;
+  }
+  return { text: out.join('\n'), clash };
+}
+const listKey = xs => !xs.every(isObj) ? null : ['id', 'k'].find(k => xs.every(x => x[k] !== undefined) );
+function mergeList(base, a, b, aNewer) {
+  const all = [...base, ...a, ...b], key = all.every(x => !isObj(x)) ? x => JSON.stringify(x) : (n => n && (x => x[n]))(listKey(all));
+  const unique = xs => new Set(xs.map(key)).size === xs.length;
+  if (!key || !unique(base) || !unique(a) || !unique(b)) return aNewer ? a : b;
+  const map = xs => new Map(xs.map(x => [key(x), x])), mo = map(base), ma = map(a), mb = map(b), out = [];
+  for (const k of new Set([...mb.keys(), ...ma.keys()])) {
+    const inA = ma.has(k), inB = mb.has(k), o = mo.get(k);
+    if (inA && inB) out.push(isObj(ma.get(k)) ? mergeProps(o || {}, ma.get(k), mb.get(k), aNewer) : ma.get(k));
+    else if (!mo.has(k)) out.push(inA ? ma.get(k) : mb.get(k));
+    else if (!same(inA ? ma.get(k) : mb.get(k), o)) out.push(inA ? ma.get(k) : mb.get(k));
+  }
+  return out;
+}
+function mergeProps(base, a, b, aNewer, onClash) {
+  const out = {};
+  for (const k of new Set([...Object.keys(b), ...Object.keys(a)])) {
+    const o = base[k], x = a[k], y = b[k]; let v;
+    if (k === 'updated') v = Math.max(x || 0, y || 0);
+    else if (same(x, y) || same(y, o)) v = x;
+    else if (same(x, o)) v = y;
+    else if (k === 'body' && typeof x === 'string' && typeof y === 'string') { const m = mergeText(o, x, y, aNewer); v = m.text; if (m.clash && onClash) onClash(aNewer ? y : x); }
+    else if (Array.isArray(x) && Array.isArray(y)) v = mergeList(Array.isArray(o) ? o : [], x, y, aNewer);
+    else if (isObj(x) && isObj(y)) v = mergeProps(isObj(o) ? o : {}, x, y, aNewer);
+    else v = aNewer ? x : y;
+    if (v !== undefined) out[k] = v;
+  }
+  return out;
+}
+function clashCard(c, body, at) {
+  const now = Date.now();
+  return { id: 'cf-' + c.id + '-' + at, type: c.type, title: c.title + ' · other version', aliases: [], tags: [], fields: [], status: 'backlog', parent: null, order: 0, autolink: false,
+    created: now, updated: now, body: 'The same lines were changed in two places. The newer text is on the card. This is the other one.\n\n' + body };
+}
+// Deletions are kept as tombstones. Without a base (an imported file) the newest edit wins.
+function merge(a, b, base) {
+  const out = blankWorld(), clashes = [];
+  for (const src of [a.deleted || {}, b.deleted || {}]) for (const k in src) out.deleted[k] = Math.max(out.deleted[k] || 0, src[k]);
+  const pick = name => {
+    const byId = xs => new Map((xs || []).map(x => [x.id, x])), mo = byId(base && base[name]), ma = byId(a[name]), mb = byId(b[name]);
+    return [...new Set([...mb.keys(), ...ma.keys()])].map(id => {
+      const x = ma.get(id), y = mb.get(id), o = mo.get(id);
+      if (!x || !y) return x || y;
+      const aNewer = (x.updated || 0) >= (y.updated || 0);
+      if (same(x, y)) return y;
+      if (!o) return aNewer ? x : y;
+      return mergeProps(o, x, y, aNewer, name === 'cards' ? text => clashes.push(clashCard(aNewer ? x : y, text, (aNewer ? y : x).updated || 0)) : null);
+    }).filter(x => !(out.deleted[x.id] >= (x.updated || 0)));
+  };
+  ['cards', 'relations', 'maps', 'backgrounds', 'eras', 'acts', 'game'].forEach(n => { out[n] = pick(n); });
+  clashes.forEach(c => { if (!out.cards.some(x => x.id === c.id)) out.cards.push(c); });
+  out.clashes = clashes.length;
+  const aNewer = (a.updated || 0) >= (b.updated || 0);
+  ['canvas', 'templates', 'theme'].forEach(k => { out[k] = mergeProps((base && base[k]) || {}, a[k] || {}, b[k] || {}, k !== 'theme' || aNewer); });
   out.updated = Math.max(a.updated || 0, b.updated || 0);
   return out;
+}
+// The version this device last synced. GitHub keeps every version, so it can be read back by its id.
+async function readBase() {
+  if (!meta.baseSha) return null;
+  const r = await fetch(`https://api.github.com/repos/${encodeURIComponent(gh.owner)}/${encodeURIComponent(gh.repo)}/git/blobs/${meta.baseSha}`,
+    { cache: 'no-store', headers: { Authorization: 'Bearer ' + gh.token, Accept: 'application/vnd.github.raw+json' } });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error(await ghError(r));
+  return normalize(JSON.parse(await r.text()));
 }
 let syncing = null;
 function sync(opts) { if (!syncing) syncing = doSync(opts || {}).finally(() => { syncing = null; }); return syncing; }
@@ -2190,23 +2275,34 @@ async function doSync(opts) {
     let next = W;
     const remoteChanged = remote.sha && remote.sha !== meta.baseSha;
     if (!W) next = remote.world || blankWorld();
-    else if (remoteChanged && remote.world) next = merge(W, remote.world);
+    else if (remoteChanged && remote.world) {
+      const base = await readBase();
+      next = merge(W, remote.world, base);
+      if (next.clashes) toast('Two versions of a card clashed. The other text is in the Backlog.', 6000);
+      delete next.clashes;
+    }
     const needPush = !remote.world || meta.dirty || (remoteChanged && JSON.stringify(next) !== JSON.stringify(remote.world));
     const wasEditing = !!editing;
     W = normalize(next); cache = {};
+    if (M && M.map) M.map = W.maps.find(m => m.id === M.map.id) || M.map;
+    // From here on this device knows the remote version, even if the push below fails.
+    if (remote.sha) { meta.baseSha = remote.sha; meta.dirty = needPush; await saveLocal(); }
+    let sent = edits;
     await pushMedia();
     if (needPush) {
+      sent = edits;
       const body = JSON.stringify({ message: 'Codex: update world', content: b64encode(JSON.stringify(W, null, 1) + '\n'), branch: gh.branch, ...(remote.sha ? { sha: remote.sha } : {}) });
       const r = await api(WORLD_PATH, { method: 'PUT', body });
       if (r.status === 409 || r.status === 422) { if (!opts.retried) { syncing = null; return doSync({ retried: true }); } }
       if (!r.ok) throw new Error(await ghError(r));
       meta.baseSha = (await r.json()).content.sha;
-    } else meta.baseSha = remote.sha;
-    meta.dirty = false; meta.lastSync = Date.now();
+    }
+    meta.dirty = edits !== sent; meta.lastSync = Date.now();
     await saveLocal();
     if (await pullMedia()) { main.querySelectorAll('img[data-quiet]').forEach(i => { i.style.visibility = ''; }); hydrateMedia(main); }
-    setSync('ok', 'Synced ' + new Date().toLocaleTimeString());
-    if (!wasEditing && !mapEditing() && (remoteChanged || opts.render)) render();
+    if (meta.dirty) { setSync('dirty'); clearTimeout(pushTimer); pushTimer = setTimeout(() => sync(), 4000); }
+    else setSync('ok', 'Synced ' + new Date().toLocaleTimeString());
+    if (!wasEditing && !editing && !mapEditing() && (remoteChanged || opts.render)) render();
   } catch (e) {
     setSync('err', e.message);
     if (opts.loud) toast(e.message, 6000);
@@ -2344,7 +2440,7 @@ async function importWorld() {
   delete data.media;
   const incoming = normalize(data);
   if (W && W.cards.length && !confirm(`Merge ${incoming.cards.length} cards from this file into your Codex? Where both have the same card, the newer edit wins.`)) return;
-  W = W ? normalize(merge(W, incoming)) : incoming;
+  if (W) { W = merge(W, incoming); delete W.clashes; W = normalize(W); } else W = incoming;
   document.querySelector('.modal')?.remove();
   changed(); toast('Imported ' + incoming.cards.length + ' cards'); go('#/');
 }
@@ -2413,7 +2509,7 @@ document.addEventListener('click', async e => {
     case 'del-field': act.closest('.frow').remove(); editing.dirty = true; return;
     case 'card-img': {
       const f = await chooseFile('image/*'); if (!f) return;
-      try { const img = await shrinkImage(f, 1400); saveEditDraft(c); c.img = await storeMedia(img.data); touch(c); changed(); render(); } catch (err) { toast(err.message, 4000); }
+      try { const img = await shrinkImage(f, 1400); const pic = await storeMedia(img.data), now = card(c.id); if (!now) return; saveEditDraft(now); now.img = pic; touch(now); changed(); render(); } catch (err) { toast(err.message, 4000); }
       return;
     }
     case 'card-img-del': saveEditDraft(c); c.img = null; touch(c); changed(); return render();
@@ -2431,7 +2527,9 @@ document.addEventListener('click', async e => {
 function saveEditDraft(c) {
   const f = $('#ed'); if (!f) return;
   const el = f.elements;
-  c.title = el.title.value.trim() || c.title; c.body = el.body.value; c.aliases = el.aliases.value.split(',').map(x => x.trim()).filter(Boolean);
+  const from = (editing && editing.from) || c, m = mergeProps(from, { ...from, title: el.title.value.trim() || c.title, body: el.body.value, aliases: el.aliases.value.split(',').map(x => x.trim()).filter(Boolean) },
+    JSON.parse(JSON.stringify(c)), true, text => W.cards.push(clashCard(c, text, Date.now())));
+  Object.assign(c, m);
 }
 function addRel(a, b, label) {
   W.relations.push({ id: uid('r'), a, b, label: label || '', updated: Date.now() });
@@ -2448,8 +2546,9 @@ $('#scrim').onclick = () => document.body.classList.remove('side-open');
 $('#newBtn').onclick = () => { if (!W) return; document.body.classList.remove('side-open'); pickType('New card', t => newCard(t)); };
 $('#syncBtn').onclick = openSettings;
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) return;
-  if (meta.dirty && gh.token) sync();
+  if (!gh.token || !W) return;
+  // Leaving: send what's unsent. Coming back after a while: fetch what changed elsewhere before anything gets tapped.
+  if (document.hidden ? meta.dirty : !mapEditing() && Date.now() - meta.lastSync > 30000) sync();
 });
 window.addEventListener('beforeunload', e => { if (editing && editing.dirty) { e.preventDefault(); e.returnValue = ''; } });
 
