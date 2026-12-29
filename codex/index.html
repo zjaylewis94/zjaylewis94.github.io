@@ -571,6 +571,7 @@ nav.views a.on{background:none;color:var(--paper);font-weight:600}
 .mor .hub .shot{display:block;height:150px;margin:-18px -20px 14px;border-radius:14px 14px 0 0;overflow:hidden}
 .hubs{background:#1d1426;color:#fbeee0;padding:0 32px 32px}@media(max-width:820px){.hubs{padding:0 18px 28px}}
 .sw{display:inline-block;width:1.15em;height:1.15em;border-radius:4px;vertical-align:-.2em;margin-right:5px;border:1px solid rgba(128,128,128,.6)}
+.cmap{display:block;margin:18px 0;color:var(--paper);text-decoration:none}.cmap img{display:block;width:100%;max-height:460px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.cmap span{display:block;margin-top:7px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .gal,.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px;margin:18px 0}
 .gal figure{margin:0}.gal img{width:100%;display:block;border-radius:10px;border:1px solid var(--line)}.gal figcaption{color:var(--smoke);font-size:16px;margin-top:5px}
 .tiles{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}.tilec{display:block;color:var(--paper);text-decoration:none}
@@ -1259,6 +1260,7 @@ function renderCard(c) {
     ${fields.length ? `<table class="fields">${fields.map(f => `<tr><td>${esc(f.k)}</td><td>${inline(f.v, null)}</td></tr>`).join('')}</table>` : ''}
     ${heads.length >= 8 ? `<nav class="toc"><span>On this card</span>${heads.map(h => `<a data-jump="${esc(slug(h))}">${esc(h)}</a>`).join('')}</nav>` : ''}
     <div class="body">${c.body.trim() ? renderBody(c.body, c.id) : '<p class="empty-body">Nothing written yet. Tap Edit to start.</p>'}</div>
+    ${W.maps.filter(m => m.card === c.id && m.img).map(m => `<a class="cmap" href="#/map/${encodeURIComponent(m.id)}"><img data-media="${esc(m.img)}" alt="Map of ${esc(m.name)}"><span>Open the map</span></a>`).join('')}
     ${gallery(c)}
     ${kids.length ? `<section class="sub">${sec('Inside ' + esc(c.title), kids.length)}${kids.some(picOf) ? `<div class="tiles">${kids.map(tile).join('')}</div>` : `<div class="chips">${kids.map(k => chip(k)).join('')}</div>`}</section>` : ''}
     <section class="sub">${sec('Connections', rels.length, ' <button class="btn small" data-act="add-rel">+ Connect</button>')}
